@@ -53,7 +53,7 @@ function shell() {
         <div class="gsearch"><label class="search"><span class="sr-only">Jump to a section</span>${icon('search', 16)}<input type="search" id="gq" placeholder="Jump to a section…" autocomplete="off"></label><ul class="gresults" id="gres" hidden></ul></div>
         <span class="pill pill-warn" id="mPill" hidden>${icon('tool', 14)} Maintenance mode</span>
         <div class="top-right">
-          <a class="btn btn-sm btn-ghost hide-sm" href="https://hacdc.club" target="_blank" rel="noopener">${icon('external', 14)} View site</a>
+          <a class="btn btn-sm btn-ghost hide-sm" href="https://hacdcofficial.github.io/hacdc/" target="_blank" rel="noopener">${icon('external', 14)} View site</a>
           <div class="dd"><button type="button" class="icon-btn" data-dd aria-label="Notifications" aria-expanded="false">${icon('bell', 20)}<span class="dot" id="notifDot" hidden></span></button><div class="dd-menu dd-wide" id="notifMenu"></div></div>
           <div class="dd"><button type="button" class="profile-btn" data-dd aria-label="Profile menu" aria-expanded="false" id="profBtn"></button><div class="dd-menu" id="profMenu"></div></div>
         </div>
