@@ -1,0 +1,29 @@
+/* Tournament Management module — extends the existing admin design tokens (admin.css). */
+.trn-auth{max-width:620px;margin:24px auto}.trn-auth h2{margin-bottom:8px}
+.trn-login{display:grid;gap:12px;max-width:380px;margin-top:12px}.trn-login .err{min-height:1.2em;color:var(--danger);margin:0;font-size:.86rem}
+.trn-code,.trn-confirm{background:#23282D;color:#f3ede4;padding:12px 14px;border-radius:10px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.trn-confirm{font-size:14px}
+.trn-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.trn-head h2{margin:4px 0 6px}
+.trn-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.trn-actions.span-2{grid-column:1/-1}
+.trn-catbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.trn-catbar label{font-weight:700}.trn-catbar select{min-width:200px}
+.trn-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.trn-step{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.trn-step>span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cream);font-weight:800;flex:none}
+.trn-step.done>span{background:var(--ok);color:#fff}.trn-step div{flex:1;min-width:0}.trn-step small{display:block;color:var(--muted)}
+.trn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.trn-tile{background:var(--cream);border-radius:12px;padding:10px 12px}.trn-tile span{display:block;font-size:.76rem;color:var(--muted)}.trn-tile b{font:800 1.15rem var(--f-head)}
+.trn-rh{margin:16px 0 6px;font-size:.95rem}.trn-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.trn-list li{padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--line-2)}
+.chip{display:inline-block;background:var(--cream);border-radius:999px;padding:2px 10px;font-size:.78rem;margin:2px 4px 2px 0}
+.trn-group{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line-2);flex-wrap:wrap}.trn-group:last-child{border:0}
+.trn-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:8px 0 12px}
+.trn-check{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.trn-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trn-marks{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.trn-preview{margin-top:12px;padding:10px 12px;border-radius:10px;background:#EEF5FB;color:#1f559a;font-weight:600;min-height:2.6em}.trn-preview.bad{background:#FADAD3;color:#8e2512}
+.trn-logo{width:32px;height:32px;object-fit:cover;border-radius:8px}
+.trn-pt td,.trn-pt th{text-align:center}.trn-pt td:nth-child(2),.trn-pt th:nth-child(2){text-align:left}
+.col-actions .trn-actions{justify-content:flex-end}
+.trn-code{display:block}
+@media(max-width:700px){.trn-marks{grid-template-columns:1fr}.trn-marks>span{display:none}.trn-catbar select{min-width:0;flex:1}.trn-step{flex-wrap:wrap}}

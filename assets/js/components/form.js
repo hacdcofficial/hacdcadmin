@@ -3,10 +3,11 @@
  *   { name, label, type: text|email|url|number|date|datetime-local|password|textarea|select|toggle|image|file|richtext,
  *     required, options, help, placeholder, span: 1|2, show: (values)=>bool, slugFrom, validate: (v, all)=>msg }
  */
-import { esc, $, $$, slugify, sanitizeHtml, fmtBytes } from '../core/util.js';
+import { esc, $, $$, slugify, readImage, sanitizeHtml, fmtBytes } from '../core/util.js';
 import { icon } from '../core/icons.js';
 import { toast, modal } from './ui.js';
-import { validate, addPending, getPending, commitUploads, signedUrl, PRIVATE_BUCKET } from '../services/storage.js';
+
+const blobs = new Map(); // session-only object URLs for uploaded PDFs (simulation: no server storage)
 
 const opts = (f, v) => (f.options || []).map((o) => { const x = typeof o === 'object' ? o : { value: o, label: o }; return `<option value="${esc(x.value)}" ${String(v) === String(x.value) ? 'selected' : ''}>${esc(x.label)}</option>`; }).join('');
 const imgPreview = (v) => (v ? `<img src="${esc(v)}" alt="Preview">` : `<span class="img-ph">${icon('image', 26)}<small>No image</small></span>`);
@@ -16,7 +17,7 @@ function control(f, v, id) {
   switch (f.type || 'text') {
     case 'textarea': return `<textarea ${common} rows="${f.rows || 4}">${esc(v ?? '')}</textarea>`;
     case 'select': return `<select ${common}>${opts(f, v)}</select>`;
-    case 'image': return `<div class="img-field" data-img><input type="hidden" name="${f.name}" value="${esc(v ?? '')}"><div class="img-preview" tabindex="0">${imgPreview(v)}</div><div class="img-actions"><label class="btn btn-sm"><input type="file" accept="image/jpeg,image/png,image/webp" hidden>${icon('upload', 15)} Upload</label><button type="button" class="btn btn-sm btn-ghost" data-img-clear>Remove</button><small class="muted">or drop an image</small></div></div>`;
+    case 'image': return `<div class="img-field" data-img><input type="hidden" name="${f.name}" value="${esc(v ?? '')}"><div class="img-preview" tabindex="0">${imgPreview(v)}</div><div class="img-actions"><label class="btn btn-sm"><input type="file" accept="image/*" hidden>${icon('upload', 15)} Upload</label><button type="button" class="btn btn-sm btn-ghost" data-img-clear>Remove</button><small class="muted">or drop an image</small></div></div>`;
     case 'file': { const o = v && typeof v === 'object' ? v : null; return `<div class="file-field" data-file><input type="hidden" name="${f.name}" value="${esc(o ? JSON.stringify(o) : '')}"><div class="file-chip">${o ? `${icon('file', 16)} <span>${esc(o.name)} · ${fmtBytes(o.size)}</span>` : '<span class="muted">No file selected</span>'}</div><div class="img-actions"><label class="btn btn-sm"><input type="file" accept="${f.accept || 'application/pdf'}" hidden>${icon('upload', 15)} Choose PDF</label><button type="button" class="btn btn-sm btn-ghost" data-file-preview ${o ? '' : 'disabled'}>${icon('eye', 15)} Preview</button><button type="button" class="btn btn-sm btn-ghost" data-file-clear>Remove</button></div></div>`; }
     case 'richtext': return richtext(f, v, id);
     default: return `<input ${common} type="${f.type || 'text'}" value="${esc(v ?? '')}" ${f.type === 'number' ? `min="${f.min ?? 0}" ${f.max != null ? `max="${f.max}"` : ''}` : ''} autocomplete="off">`;
@@ -48,7 +49,7 @@ export function readForm(root, fields) {
   return out;
 }
 
-const URL_RE = /^https?:\/\/\S+$/i;
+const URL_RE = /^(https?:\/\/|\/|#|mailto:|[\w\-./]+\.(html|pdf)(#[\w-]*)?$)/i;
 export function validateForm(root, fields) {
   const vals = readForm(root, fields); let first = null;
   for (const f of fields) {
@@ -57,7 +58,7 @@ export function validateForm(root, fields) {
     const empty = v === '' || v == null || (f.type === 'richtext' && !$('.rte-area', wrap)?.textContent.trim());
     if (f.required && empty) msg = `${f.label} is required.`;
     else if (!empty && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Enter a valid email address.';
-    else if (!empty && f.type === 'url' && !URL_RE.test(v)) msg = 'Enter a full link starting with https://';
+    else if (!empty && f.type === 'url' && !URL_RE.test(v)) msg = 'Enter a valid URL (https://…) or a page link.';
     else if (f.slug && !empty && !/^[a-z0-9\u0980-\u09ff]+(-[a-z0-9\u0980-\u09ff]+)*$/.test(v)) msg = 'Use lowercase letters, numbers and hyphens only.';
     else if (!msg && f.validate) msg = f.validate(v, vals) || '';
     const err = $('.err', wrap); if (err) err.textContent = msg;
@@ -103,25 +104,23 @@ export function bindForm(root, fields) {
 
 async function setImage(w, file) {
   if (!file) return;
-  try {
-    validate(file, 'image');
-    const url = addPending(file); // uploaded when the form is saved
-    $('input[type=hidden]', w).value = url; $('.img-preview', w).innerHTML = imgPreview(url);
-  } catch (err) { toast(err.message, 'error'); }
+  try { const url = await readImage(file); $('input[type=hidden]', w).value = url; $('.img-preview', w).innerHTML = imgPreview(url); }
+  catch (err) { toast(err.message, 'error'); }
 }
 function setFile(w, file) {
   if (!file) return;
-  try { validate(file, 'pdf'); } catch (err) { return toast(err.message, 'error'); }
-  const meta = { name: file.name, size: file.size, pending: addPending(file) };
+  if (file.type !== 'application/pdf') return toast('Only PDF files are supported here.', 'error');
+  if (file.size > 10 * 1048576) return toast('File is larger than 10 MB.', 'error');
+  const meta = { name: file.name, size: file.size };
+  blobs.set(`${meta.name}|${meta.size}`, URL.createObjectURL(file));
   $('input[type=hidden]', w).value = JSON.stringify(meta);
   $('.file-chip', w).innerHTML = `${icon('file', 16)} <span>${esc(meta.name)} · ${fmtBytes(meta.size)}</span>`;
   $('[data-file-preview]', w).disabled = false;
 }
-export async function previewFile(json) {
+export function previewFile(json) {
   let meta; try { meta = JSON.parse(json); } catch { return; }
-  let url = meta.pending && getPending(meta.pending) ? meta.pending : meta.url || '';
-  if (!url && meta.path) url = (await signedUrl(meta.path, 300)) || '';
-  modal({ title: meta.name, size: 'lg', body: url ? `<iframe class="pdf-frame" src="${esc(url)}" title="PDF preview"></iframe>` : `<div class="empty"><p>No preview is available for this file.</p></div>` });
+  const url = blobs.get(`${meta.name}|${meta.size}`);
+  modal({ title: meta.name, size: 'lg', body: url ? `<iframe class="pdf-frame" src="${url}" title="PDF preview"></iframe>` : `<div class="empty"><p>The preview is only available in the session where the file was chosen. (Simulation: no server-side file storage yet.)</p></div>` });
 }
 function rteCommand(btn) {
   const area = $('.rte-area', btn.closest('[data-rte]')); area.focus();
@@ -140,7 +139,7 @@ export function openForm({ title, fields, values = {}, submitText = 'Save', size
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!validateForm(form, fields)) return;
     const btn = $('[type=submit]', m.el); btn.disabled = true;
-    try { const vals = await commitUploads(fields, readForm(form, fields)); const r = await onSubmit(vals, m); if (r !== false) m.close(); } catch (err) { toast(err.message || 'Could not save.', 'error'); }
+    try { const r = await onSubmit(readForm(form, fields), m); if (r !== false) m.close(); } catch (err) { toast(err.message || 'Could not save.', 'error'); }
     btn.disabled = false;
   });
   setTimeout(() => $('input:not([type=hidden]):not([type=file]),textarea,select', form)?.focus(), 30);

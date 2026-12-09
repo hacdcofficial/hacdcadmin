@@ -1,4 +1,4 @@
-/* localStorage wrapper (namespaced + versioned). Only UI preferences (e.g. sidebar state) are kept here, never secrets or content. */
+/* localStorage wrapper (namespaced + versioned). Only demo/mock content is kept here — never secrets. */
 const P = 'hacdc-admin:v1:';
 const mem = new Map();
 export const store = {

@@ -1,0 +1,10 @@
+const sec = (...n) => n.map((name, i) => ({ id: 's' + i, name, visible: true }));
+export default [
+  { id: 'home', title: 'Home', slug: 'index.html', description: 'Welcome to Hatem Ali College Debate Club.', content: '<p>Sample home page intro.</p>', seoTitle: 'HACDC – Hatem Ali College Debate Club', seoDescription: 'Official website of the Hatem Ali College Debate Club, Barishal.', status: 'published', sections: sec('Hero slider', 'About', 'Notices', 'Gallery', 'Executive members') },
+  { id: 'about', title: 'About Us', slug: 'about.html', description: 'Who we are and what we do.', content: '<p>Sample about content.</p>', seoTitle: 'About Us – HACDC', seoDescription: 'Learn about the mission and vision of HACDC.', status: 'published', sections: sec('Intro', 'Mission & vision', 'Objectives') },
+  { id: 'history', title: 'History', slug: 'about.html#history', description: 'The story of the club (a section of the About page on the current site).', content: '<p>Sample history timeline.</p>', seoTitle: 'History – HACDC', seoDescription: 'The history of HACDC.', status: 'published', sections: sec('Timeline') },
+  { id: 'gallery', title: 'Gallery', slug: 'gallery.html', description: 'Photographs from our events.', content: '', seoTitle: 'Gallery – HACDC', seoDescription: 'Event photographs.', status: 'published', sections: sec('Album filters', 'Photo grid') },
+  { id: 'executive', title: 'Executive Members', slug: 'executive-members.html', description: 'Meet the committees.', content: '', seoTitle: 'Executive Members – HACDC', seoDescription: 'Executive committee members.', status: 'published', sections: sec('Committee by year') },
+  { id: 'notices', title: 'Notices', slug: 'notices.html', description: 'Latest announcements.', content: '', seoTitle: 'Notices – HACDC', seoDescription: 'Latest notices.', status: 'published', sections: sec('Search', 'Notice list') },
+  { id: 'contact', title: 'Contact Us', slug: 'contact.html', description: 'Get in touch.', content: '<p>Sample contact intro.</p>', seoTitle: 'Contact – HACDC', seoDescription: 'Contact the club.', status: 'published', sections: sec('Contact details', 'Contact form') },
+];

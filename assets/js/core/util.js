@@ -76,3 +76,24 @@ export async function copyText(t) {
     ta.remove(); return ok;
   }
 }
+/** Read an image file and downscale it to a small data-URL (keeps localStorage usage low). */
+export function readImage(file, max = 720, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('Could not read the file.'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported image.'));
+      img.onload = () => {
+        const r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
