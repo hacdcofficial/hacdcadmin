@@ -30,7 +30,7 @@ export default crudPage({
     { name: 'status', label: 'Status', type: 'select', options: [{ value: 'published', label: 'Published' }, { value: 'draft', label: 'Draft' }] },
   ],
   extraActions: (p, refresh) => [
-    rowAct('prev', 'Preview page', 'eye', () => modal({ title: `Preview: ${p.title}`, size: 'lg', body: raw(`<div class="page-preview"><div class="pp-bar"><i></i><i></i><i></i><span>hacdc.club/${esc(p.slug)}</span></div><div class="pp-body"><h1>${esc(p.title)}</h1><p class="muted">${esc(p.description)}</p>${sanitizeHtml(p.content)}<hr><small class="muted">SEO: ${esc(p.seoTitle)}</small></div></div>`) })),
+    rowAct('prev', 'Preview page', 'eye', () => modal({ title: `Preview: ${p.title}`, size: 'lg', body: raw(`<div class="page-preview"><div class="pp-bar"><i></i><i></i><i></i><span>hacdcofficial.github.io/hacdc/${esc(p.slug)}</span></div><div class="pp-body"><h1>${esc(p.title)}</h1><p class="muted">${esc(p.description)}</p>${sanitizeHtml(p.content)}<hr><small class="muted">SEO: ${esc(p.seoTitle)}</small></div></div>`) })),
     rowAct('secs', 'Manage sections', 'layout', () => sections(p, refresh), { hidden: !can('pages', 'edit') }),
   ],
 });

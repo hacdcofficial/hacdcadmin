@@ -1,47 +1,54 @@
-# HACDC Admin Panel (frontend-first)
+# HACDC Admin Panel (Supabase CMS)
 
-Administration dashboard for the **Hatem Ali College Debate Club** website (hacdc.club). Target URL: **admin.hacdc.club** on GitHub Pages.
+Static admin panel (vanilla JavaScript ES modules, no build step) connected to **Supabase** (Auth, Postgres, Storage, RLS).
+It manages everything the public website shows. The website uses the **same** Supabase project.
 
-> **Status:** complete frontend prototype. There is **no backend, database, real authentication or API**. All data is structured mock data kept in your browser (`localStorage`). See `docs/SIMULATED-FEATURES.md`.
-
-## Run locally
-No build step and no dependencies. ES modules need an HTTP server (opening `index.html` with `file://` will not work):
-
-```bash
-python3 -m http.server 8000     # or: npx serve .
-# open http://localhost:8000
+```
+Admin Panel ──► Supabase (Auth · Database · Storage) ◄── Official Website
 ```
 
-## Deploy to GitHub Pages
-1. Push this folder to a repository (branch `main`).
-2. Settings → Pages → Source: **GitHub Actions** (workflow included in `.github/workflows/pages.yml`).
-3. Custom domain: `CNAME` already contains `admin.hacdc.club`; add a DNS `CNAME` record pointing `admin` to `<user>.github.io`.
-The app uses relative paths and hash routing (`#/notices`), so it works at the domain root or under a repository sub-path.
+## What is real
+Sign-in/out, session persistence, password reset, invitations, role-based access, CRUD for notices, events, gallery (albums + images),
+executive members + committees, achievements, activities, testimonials, quotes, media library, website settings, audit log,
+revision history (notices/events), content export, dashboard statistics (live queries), profile + photo + password change.
 
-## Modules (23 routes)
-Dashboard · Notices · Gallery · Executive Members · Committees · Testimonials · Quotes · Events (list + calendar) · Achievements · Pages · Hero Manager · About Manager · Menu Manager · Footer Manager · Media Library · Social Media · SEO Settings · Settings (general, language, appearance, maintenance) · User Management · Roles & Permissions · Activity Logs · Revision History · Backup & Restore.
+## Setup
+1. Do the Supabase side first: `SUPABASE-SETUP/README.md` (run 4 SQL files, create your first super admin, disable public sign-ups).
+2. Put the project URL and **publishable** key into `assets/js/config.js`, **or** generate it:
+   ```bash
+   SUPABASE_URL=https://xxxx.supabase.co SUPABASE_PUBLISHABLE_KEY=sb_publishable_... node scripts/build-config.mjs
+   ```
+   (`.env.example` lists the variables. Never use the service-role/secret key. The script refuses it.)
+3. Serve the folder over HTTP(S), e.g. `python3 -m http.server 8000`, then open `http://localhost:8000`.
+   In Supabase → Authentication → URL Configuration add that address (and your production URL) to *Redirect URLs*, otherwise invitation / reset links will not return here.
+4. Deploy: push to GitHub with the included workflow; add repository **variables** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
 
-## Structure
-```
-index.html                  app shell (hash router)
-assets/css/admin.css        design tokens + components (HACDC palette)
-assets/js/main.js           shell, sidebar, topbar, router
-assets/js/core/             util, store (localStorage), icons, modules (nav/permissions), session
-assets/js/components/       ui (modal, toast, tabs, sortable…), form engine, table, crud, charts
-assets/js/services/         factory.js (adapter) + index.js (noticesService, galleryService, …)
-assets/js/data/             mock data, one file per domain
-assets/js/pages/            one module per route
-docs/                       backend integration + simulated-feature list
-```
+## Roles (enforced by the database, see `SUPABASE-SETUP/migrations/002_security.sql`)
+| Role | Can do |
+|---|---|
+| super_admin | everything, incl. users, roles, settings |
+| admin | create / edit / **publish** / delete content and media, edit website settings |
+| editor | create and edit **drafts**; cannot publish, archive, delete, change settings or manage users |
+| viewer | read-only |
+`assets/js/core/permissions.js` only hides buttons. Removing it would not grant anything, because every request is checked by RLS.
 
-## How it is built
-- **Service layer:** pages only call async services (`list/get/create/update/remove`). `services/factory.js` is the *local adapter*. Replace its internals with Supabase calls later; UI code stays unchanged.
-- **Config-driven CRUD:** `components/crud.js` builds list, search, filters, sorting, pagination, create/edit modal, delete confirmation and publish toggles from a small config.
-- **Simulated permissions:** the profile menu lets you preview the interface as any mock user; buttons and menu items follow the role matrix. This is **not security**.
-- **No dependencies**, no CDN scripts (only Google Fonts, with system fallbacks).
+## Notes
+* Images are validated (JPG/PNG/WebP ≤ 5 MB), resized (max 1600 px) and converted to WebP in the browser before upload.
+* Private-notice passwords are hashed inside Postgres (bcrypt) by an RPC; the browser never sees a hash.
+* Hero Manager, Menu Manager, Pages, About and Footer managers save to Supabase (`website_settings`) but the public website currently only *consumes*: social links, hero images (home page) and the maintenance message. Menu/footer/page text on the site remain in its HTML.
+* "Invite user" needs the `invite-user` Edge Function (`SUPABASE-SETUP/edge-functions/`). Without it, create users in the Supabase dashboard and activate them via SQL or the Users page.
 
-## Deviation from the supplied template
-The uploaded *Sedap* template (Vite 8 + Tailwind 4 + Hummingbird + Handlebars) could not be installed or built in the authoring environment (no network), and its single dashboard page is restaurant-specific. This project therefore uses plain HTML/CSS/JS with the same design-token approach, so it deploys to GitHub Pages with no build. If you prefer to keep the Vite toolchain, the `assets/js` modules can be dropped into a Vite project unchanged.
+## Tournaments (new)
+*Content → Tournaments*: create a tournament (name, description, category, dates, stage, points rules, ranking rule, publication), then **Manage** it:
+* **Teams**: add one / several at once, logo upload, optional group (no groups = one combined table), qualifier flags.
+* **Matches & results**: round, type (league / quarter / semi / final), two teams (leave Team B empty = **bye**), date, venue, marks. Entering both marks completes the match; result and winner are worked out automatically (database trigger) and standings update live.
+* **Standings**: group-wise or combined table (P, W, L, D, Pts, total marks).
+* **Qualifiers & champion**: tick admin-selected semi-finalists/finalists; champion/runner-up come from the final automatically, with an override for drawn finals.
+Only tournaments set to *Published* are visible on the website. Run `006_tournaments.sql` first.
 
-## Testing performed
-Automated headless-Chromium checks (desktop 1366px and mobile 390px): all 23 routes load without console errors; no horizontal page overflow on mobile; create/validate/search/filter/paginate/edit/delete on Notices; activity log and revision recording; calendar view; gallery feature/delete image; permission switching (Viewer sees no create/edit buttons); media upload and reload persistence; drag reorder (hero); menu dropdown preview; role creation; maintenance toggle; backup download; live SEO preview; rich-text save. **Not tested:** real Android devices, Safari/Firefox, screen readers, touch-drag on real hardware.
+## Logo & Branding (new)
+*Website → Logo & Branding*: upload the header logo (dark background) and an optional light-background logo. The website header + footer and this panel's sidebar/sign-in screen use it; "Reset to default" restores the built-in logo.
+
+## Hosting addresses
+Admin: `https://hacdcofficial.github.io/hacdcadmin/` · Website: `https://hacdcofficial.github.io/hacdc/`.
+In Supabase → Authentication → URL Configuration set **Site URL** = the admin address and add both addresses (with trailing slash) to **Redirect URLs**. There is no `CNAME` file (it was for a custom domain); add one again only if you later attach a custom domain.

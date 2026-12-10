@@ -16,11 +16,11 @@ async function manageMembers(com, refresh) {
     m.el.querySelector('#outCom').innerHTML = b.map((x) => `<li class="srow"><span><b>${esc(x.fullName)}</b><small>${esc(x.designation)} · ${x.committeeYear ?? ''}</small></span><button type="button" class="btn btn-sm" data-add="${x.id}">Add</button></li>`).join('') || '<li class="muted">All members are already here.</li>';
   };
   await draw();
-  sortable(m.el.querySelector('#inCom'), { item: '.srow', handle: '[data-grip]', onEnd: async (ids) => { for (const [i, id] of ids.entries()) await membersService.update(id, { displayOrder: i + 1 }, { silent: true }); toast('Order saved.'); } });
+  sortable(m.el.querySelector('#inCom'), { item: '.srow', handle: '[data-grip]', onEnd: async (ids) => { for (const [i, id] of ids.entries()) await membersService.update(id, { displayOrder: i + 1 }); toast('Order saved.'); } });
   m.el.addEventListener('click', async (e) => {
     const add = e.target.closest('[data-add]'); const rm = e.target.closest('[data-rm]');
-    if (add) { const n = (await membersService.all()).filter((x) => x.committeeId === com.id).length; await membersService.update(add.dataset.add, { committeeId: com.id, committeeYear: com.year, status: com.status === 'current' ? 'current' : 'past', displayOrder: n + 1 }); await draw(); }
-    if (rm) { await membersService.update(rm.dataset.rm, { committeeId: '', committeeYear: null, status: 'past' }); await draw(); }
+    if (add) { const n = (await membersService.all()).filter((x) => x.committeeId === com.id).length; await membersService.update(add.dataset.add, { committeeId: com.id, committeeYear: com.year, displayOrder: n + 1 }); await draw(); }
+    if (rm) { toast('Choose another committee for this member from the Executive Members page.', 'info'); await draw(); }
   });
   m.el.addEventListener('close', refresh);
 }
@@ -33,7 +33,7 @@ export default crudPage({
   fields: [{ name: 'name', label: 'Committee name', required: true, span: 2 }, { name: 'year', label: 'Year', type: 'number', min: 1990, required: true }, { name: 'status', label: 'Status', type: 'select', options: ['current', 'past', 'archived'], help: 'Use “Set current” on the list to make this the only current committee.' }, { name: 'description', label: 'Description', type: 'textarea', span: 2 }],
   extraActions: (c, refresh) => [
     rowAct('members', 'Manage members', 'users', () => manageMembers(c, refresh)),
-    rowAct('current', 'Set as current committee', 'star', async () => { for (const x of await committeesService.all()) if (x.status === 'current' && x.id !== c.id) await committeesService.update(x.id, { status: 'past' }, { silent: true }); await committeesService.update(c.id, { status: 'current' }); for (const m of await membersService.all()) if (m.committeeId) await membersService.update(m.id, { status: m.committeeId === c.id ? 'current' : 'past' }, { silent: true }); toast('Current committee updated.'); refresh(); }, { hidden: !can('committees', 'edit') || c.status === 'current', on: false }),
+    rowAct('current', 'Set as current committee', 'star', async () => { for (const x of await committeesService.all()) if (x.status === 'current' && x.id !== c.id) await committeesService.update(x.id, { status: 'past' }); await committeesService.update(c.id, { status: 'current' }); toast('Current committee updated.'); refresh(); }, { hidden: !can('committees', 'edit') || c.status === 'current', on: false }),
     rowAct('archive', 'Archive committee', 'folder', async () => { await committeesService.update(c.id, { status: 'archived' }); toast('Committee archived.'); refresh(); }, { hidden: !can('committees', 'edit') || c.status !== 'past' }),
   ],
   canDelete: async (c) => { const n = (await membersService.all()).filter((m) => m.committeeId === c.id).length; if (n) { toast(`Move or remove its ${n} member(s) first.`, 'error'); return false; } return true; },

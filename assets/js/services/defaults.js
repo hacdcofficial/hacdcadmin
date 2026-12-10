@@ -18,8 +18,9 @@ export const MENUS = [
 export const SETTINGS = { siteName: 'Hatem Ali College Debate Club', shortName: 'HACDC', description: '', email: '', phone: '', address: 'Govt. Syed Hatem Ali College, Barishal, Bangladesh',
   language: 'en', timezone: 'Asia/Dhaka', dateFormat: 'DD MMM YYYY', density: 'comfortable', sidebarStyle: 'dark', maintenance: false, maintenanceMessage: 'We are updating the website. Please check back soon.', maintenanceStart: '', maintenanceEnd: '' };
 export const SOCIAL = { facebook: { enabled: false, url: '' }, instagram: { enabled: false, url: '' }, youtube: { enabled: false, url: '' }, linkedin: { enabled: false, url: '' }, email: { enabled: false, url: '' } };
-export const SEO = { site: { title: 'HACDC | Hatem Ali College Debating Club', description: '', ogImage: '', canonical: 'https://hacdc.club/', siteName: 'HACDC' },
+export const SEO = { site: { title: 'HACDC | Hatem Ali College Debating Club', description: '', ogImage: '', canonical: 'https://hacdcofficial.github.io/hacdc/', siteName: 'HACDC' },
   pages: { home: {}, about: {}, gallery: {}, executive: {}, notices: {}, contact: {} }, sitemap: { enabled: true, frequency: 'weekly', priority: '0.8', lastGenerated: '', include: { home: true, about: true, gallery: true, executive: true, notices: true, contact: true } } };
 export const FOOTER = { logo: '', description: '', quickLinks: [], email: '', phone: '', address: '', copyright: '', showQuickLinks: true, showContact: true, showSocial: true, showLogo: true };
 export const ABOUT = { home: { heading: '', description: '', image: '', buttonText: 'Read More', buttonUrl: 'about.html', visible: true }, page: { heading: 'About Us', descEn: '', descBn: '', mission: '', vision: '', objectives: '', orgInfo: '', image: '' } };
 export const GALLERY_CATEGORIES = ['events', 'competition', 'workshops'];
+export const BRANDING = { logoOnDark: '', logoOnLight: '', alt: 'HACDC – Hatem Ali College Debating Club' };

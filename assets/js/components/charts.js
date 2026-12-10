@@ -6,7 +6,7 @@ export function barChart({ labels, series, colors = ['#F27A1A', '#5C3A2A'], heig
   const gw = iw / labels.length, bw = Math.min(22, (gw - 10) / series.length);
   let g = ''; for (let i = 0; i <= 4; i++) { const y = pad.t + ih - (ih * i) / 4; g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y}" y2="${y}" class="gridline"/><text x="${pad.l - 6}" y="${y + 3}" text-anchor="end" class="axis">${Math.round((nice * i) / 4)}</text>`; }
   const bars = labels.map((l, i) => series.map((s, j) => { const h = (s.values[i] / nice) * ih; const x = pad.l + gw * i + (gw - bw * series.length) / 2 + bw * j; return `<rect x="${x}" y="${pad.t + ih - h}" width="${bw - 3}" height="${h}" rx="4" fill="${colors[j]}"><title>${esc(s.name)} · ${esc(l)}: ${s.values[i]}</title></rect>`; }).join('') + `<text x="${pad.l + gw * i + gw / 2}" y="${height - 8}" text-anchor="middle" class="axis">${esc(l)}</text>`).join('');
-  return `<svg viewBox="0 0 ${w} ${height}" class="chart" role="img" aria-label="Bar chart (demonstration data)">${g}${bars}</svg><div class="legend">${series.map((s, j) => `<span><i style="background:${colors[j]}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+  return `<svg viewBox="0 0 ${w} ${height}" class="chart" role="img" aria-label="Bar chart">${g}${bars}</svg><div class="legend">${series.map((s, j) => `<span><i style="background:${colors[j]}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 }
 export function donut({ items, colors = ['#F27A1A', '#D63A1F', '#5C3A2A', '#E8B27A', '#23282D', '#A8896F'] }) {
   const total = items.reduce((a, b) => a + b.value, 0) || 1; let acc = 0; const r = 52, c = 2 * Math.PI * r;

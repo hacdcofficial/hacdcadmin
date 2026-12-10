@@ -3,8 +3,8 @@
  * IMPORTANT: this is only a UI convenience. The SAME rules are enforced by Row Level Security
  * in SUPABASE-SETUP/migrations/002_security.sql: a user who edits this file gains nothing.
  */
-const CONTENT = ['notices', 'gallery', 'members', 'committees', 'testimonials', 'quotes', 'events', 'achievements', 'activities', 'media'];
-const SITE = ['pages', 'hero', 'about', 'menu', 'footer', 'social', 'seo', 'settings'];
+const CONTENT = ['notices', 'gallery', 'members', 'committees', 'testimonials', 'quotes', 'events', 'achievements', 'activities', 'tournaments', 'media'];
+const SITE = ['pages', 'hero', 'about', 'menu', 'footer', 'branding', 'social', 'seo', 'settings'];
 const READ_ALL = ['dashboard', ...CONTENT, ...SITE, 'activity', 'roles'];
 const build = (f) => { const o = {}; [...READ_ALL, 'users', 'revisions', 'backup', 'profile'].forEach((k) => { o[k] = f(k) || []; }); return o; };
 

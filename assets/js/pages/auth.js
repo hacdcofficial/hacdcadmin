@@ -1,8 +1,9 @@
 /* Sign-in, password reset, set-password (invite / recovery link), "no access" and setup screens. There is NO sign-up page. */
 import { esc, $ } from '../core/util.js';
 import { signIn, signOut, sendReset, setPassword, session } from '../core/session.js';
+import { applyCachedBranding, loadPublicBranding } from '../core/branding.js';
 
-const wrap = (inner) => { $('#app').innerHTML = `<div class="auth-wrap"><div class="auth-card card"><img class="auth-logo" src="assets/img/hacdc-logo-on-light.webp" alt="HACDC"><div class="auth-body">${inner}</div></div><p class="auth-foot">HACDC Admin · authorised staff only</p></div>`; };
+const wrap = (inner) => { $('#app').innerHTML = `<div class="auth-wrap"><div class="auth-card card"><img class="auth-logo" src="assets/img/hacdc-logo-on-light.webp" alt="HACDC"><div class="auth-body">${inner}</div></div><p class="auth-foot">HACDC Admin · authorised staff only</p></div>`; applyCachedBranding(); loadPublicBranding(); };
 const msg = (el, text, type = 'error') => { el.textContent = text; el.className = `auth-msg ${type}`; el.hidden = !text; };
 
 export function showSetup() {

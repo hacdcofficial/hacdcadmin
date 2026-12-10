@@ -5,7 +5,6 @@ import { can } from '../core/session.js';
 import { openForm } from './form.js';
 import { dataTable, rowAct } from './table.js';
 import { confirmDialog, toast, modal, banner } from './ui.js';
-import { logActivity } from '../services/index.js';
 
 export function crudPage(cfg) {
   return async function render(root, ctx) {
@@ -32,7 +31,7 @@ export function crudPage(cfg) {
     const remove = async (item) => {
       const name = item[cfg.titleKey || 'title'] ?? item.name ?? item.fullName ?? 'this item';
       if (cfg.canDelete && !(await cfg.canDelete(item))) return;
-      if (await confirmDialog({ title: `Delete ${cfg.singular.toLowerCase()}?`, message: `“${name}” will be permanently removed from this demo data.`, confirmText: 'Delete', danger: true })) { await S.remove(item.id); toast(`${cfg.singular} deleted.`); table.refresh(); cfg.afterChange?.(); }
+      if (await confirmDialog({ title: `Delete ${cfg.singular.toLowerCase()}?`, message: `“${name}” will be permanently removed.`, confirmText: 'Delete', danger: true })) { try { await S.remove(item.id); toast(`${cfg.singular} deleted.`); table.refresh(); cfg.afterChange?.(); } catch (e) { toast(e.message, 'error'); } }
     };
     const details = (item) => modal({ title: item[cfg.titleKey || 'title'] ?? item.name ?? item.fullName ?? cfg.singular, size: 'lg', body: cfg.detail(item), footer: can(mod, 'edit') ? html`<button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn-primary" data-edit>Edit</button>` : '' }).el.querySelector('[data-edit]')?.addEventListener('click', (e) => { e.target.closest('dialog').close(); openEdit(item); });
 
@@ -42,7 +41,7 @@ export function crudPage(cfg) {
       (cfg.extraActions?.(item, () => table.refresh()) || []).forEach((x) => a.push(x));
       if (cfg.publish && can(mod, 'publish')) {
         const { key = 'status', on = 'published', off = 'draft' } = cfg.publish; const live = item[key] === on;
-        a.push(rowAct('pub', live ? 'Unpublish' : 'Publish', live ? 'x' : 'check', async () => { await S.update(item.id, { [key]: live ? off : on }, { action: live ? 'unpublish' : 'publish' }); toast(live ? 'Unpublished.' : 'Published.'); table.refresh(); cfg.afterChange?.(); }));
+        a.push(rowAct('pub', live ? 'Unpublish' : 'Publish', live ? 'x' : 'check', async () => { try { await S.update(item.id, { [key]: live ? off : on }); toast(live ? 'Unpublished.' : 'Published.'); table.refresh(); cfg.afterChange?.(); } catch (e) { toast(e.message, 'error'); } }));
       }
       if (can(mod, 'edit')) a.push(rowAct('edit', 'Edit', 'pencil', () => openEdit(item)));
       if (can(mod, 'delete') && !cfg.noDelete) a.push(rowAct('del', 'Delete', 'trash', () => remove(item), { danger: true }));
